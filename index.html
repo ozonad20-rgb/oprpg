@@ -1898,6 +1898,30 @@ details.hcard[open]>summary .hc-tg{transform:rotate(90deg)}
 .cal-form{display:flex;flex-direction:column;gap:8px}
 .cal-form textarea,.cal-form select,.cal-form input{width:100%;font:inherit;padding:7px;border:1px solid var(--paper-edge);background:var(--paper);color:var(--ink);border-radius:3px}
 @media(max-width:600px){.cal-cel{min-height:58px;padding:3px}.cal-chip{font-size:0;padding:0;height:6px;border-left-width:0;background:var(--c)}.cal-nav h3{min-width:0;font-size:1rem}}
+
+/* v42 áreas de ritual */
+.ra-bar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:60;width:min(720px,calc(100vw - 24px));padding:12px 14px;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px}
+.ra-bar-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ra-bar-top b{font-family:var(--f-type);font-size:1.1rem}
+.ra-fora{background:var(--stamp);color:#fff;font-family:var(--f-mono);font-size:.75rem;padding:1px 6px;border-radius:2px;text-transform:uppercase}
+.ra-bar-dica{font-size:.85rem;color:var(--ink-soft)}
+.ra-bar-alvos{display:flex;flex-wrap:wrap;gap:5px}
+.ra-alvo{font:inherit;font-size:.85rem;padding:3px 8px;border:1px solid var(--ink-soft);background:var(--paper);color:var(--ink);border-radius:12px;cursor:pointer}
+.ra-alvo.off{opacity:.5;text-decoration:line-through}
+.ra-bar-pe{display:flex;gap:8px;justify-content:flex-end}
+body.ra-posicionando .bm-vp{cursor:crosshair}
+.bm-raprev{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:6}
+.ra-zona-forma{pointer-events:stroke}
+.ra-zona-forma.movel{cursor:move}
+.ra-zona-txt{font-family:var(--f-ui);font-size:15px;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:4px;pointer-events:none}
+.ra-btn{cursor:pointer;pointer-events:all}.ra-btn text{font-size:14px;font-weight:700;pointer-events:none}
+.ra-btn:hover circle{fill:#333}
+.ra-modo{margin-top:12px}
+.ra-modo .seg{display:inline-flex;border:1px solid var(--ink-soft);border-radius:4px;overflow:hidden;margin:4px 0}
+.ra-modo .seg button{font:inherit;padding:6px 12px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.ra-modo .seg button.on{background:var(--ink);color:var(--paper)}
+.ra-zona-aviso{margin-top:10px;padding:8px 10px;border-left:4px solid var(--manila);background:var(--paper-2);color:var(--ink);font-size:.9rem}
+.ra-zona-aviso.warn{border-left-color:var(--stamp)}
 </style>
 <div id="app"><div class="boot"><div><div class="logo">NE<span>X</span></div><p>Abrindo o arquivo de agentes…</p><div class="bar"><i></i></div>
 <noscript><p style="color:#e5e2d9">O NEX precisa de JavaScript para funcionar. Abra pela página publicada ou em um navegador com JavaScript ativado; visualizadores de arquivo costumam bloquear scripts.</p></noscript></div></div></div>
@@ -3354,7 +3378,7 @@ const GUIA_COMBATE=[
   ['Ações livres','Atrasar · Falar (até ~20 palavras) · Jogar-se no chão · Largar um item.'],
   ['Reações de defesa','Uma por rodada, antes do ataque ser rolado. Bloqueio (treinado em Fortitude): RD igual ao bônus de Fortitude contra corpo a corpo. Esquiva (treinado em Reflexos): soma Reflexos na Defesa. Contra-ataque (treinado em Luta): se o atacante corpo a corpo errar, você ataca.'],
   ['Crítico','Rolou na margem de ameaça e acertou: multiplica os dados de dano da arma (bônus numéricos e dados extras não multiplicam).'],
-  ['Dano massivo','Sofrer de uma vez metade ou mais dos PV totais sem cair a 0: Fortitude DT 15 +2 a cada 10 de dano. Falhou: cai a 0 PV.'],
+  ['Dano massivo','Só personagens de jogador. Sofrer num único ataque metade ou mais dos PV totais sem cair a 0: Fortitude DT 15 +2 a cada 10 de dano. Falhou: cai a 0 PV. Ameaças não fazem o teste.'],
   ['Morrendo','0 PV: inconsciente e morrendo. Três turnos iniciados morrendo na cena = morte. Medicina DT 20 estabiliza; curar 1 PV acorda.'],
   ['Enlouquecendo','SAN 0: três turnos enlouquecendo na cena = insano (vira NPC). Diplomacia DT 20 ou curar 1 SAN encerra.'],
   ['Situações','Caído: –2d20 para atacar; –5 Defesa contra corpo a corpo e +5 contra distância. Cego: 50% de falha e –5 Defesa. Desprevenido: –5 Defesa. Ofuscado: –1d20. Invisível: +2d20. Cobertura leve: +5 Defesa. Camuflagem leve 20% · total 50% de falha.'],
@@ -3659,6 +3683,7 @@ const Store={
     Object.values(t).filter(x=>x.campaignId===r.campaignId).sort((a,b)=>b.ts-a.ts).slice(300).forEach(x=>delete t[x.id]);
     this._w('rolls',t);return r},
   async rollsFor(cid){return Object.values(this._t('rolls')).filter(r=>r.campaignId===cid).sort((a,b)=>b.ts-a.ts)},
+  async clearRolls(cid){const t=this._t('rolls');for(const k in t)if(t[k].campaignId===cid)delete t[k];this._w('rolls',t)},
   async rewardsFor(cid){return Object.values(this._t('rewards')).filter(r=>r.campaignId===cid).sort((a,b)=>b.ts-a.ts)},
   async saveReward(r){const t=this._t('rewards');t[r.id]=r;this._w('rewards',t);return r},
   subscribe(cb){window.addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('nex.'))return;try{LS.mem[e.key]=e.newValue?JSON.parse(e.newValue):null}catch(x){}cb(e.key.slice(4))})},
@@ -3922,6 +3947,7 @@ const Nuvem={
       async copySheetTo(s){await F.setDoc(N.ref('campaigns',s.campaignId,'sheets',s.id),{ownerId:s.ownerId||null,type:s.type||'pc',updatedAt:s.updatedAt,j:N.enc(clone(s))});return s},
       async deleteSheet(id){const cid=N.cid||state.camp&&state.camp.id;delete N.sheets[id];try{await F.deleteDoc(N.ref('campaigns',cid,'sheets',id))}catch(e){N.falha(e,'excluir ficha')}},
       async addRoll(r){(r.secret?N.priv:N.rolls)[r.id]=r;F.setDoc(N.ref('campaigns',r.campaignId,r.secret?'rollsPriv':'rolls',r.id),{userId:r.userId,ts:r.ts,secret:!!r.secret,j:N.enc(r)}).catch(e=>N.falha(e,'rolagem'));return r},
+      async clearRolls(cid){try{await apagaCol('campaigns',cid,'rolls');await apagaCol('campaigns',cid,'rollsPriv')}catch(e){N.falha(e,'apagar histórico');return false}if(N.cid===cid){for(const k in N.rolls)delete N.rolls[k];for(const k in N.priv)delete N.priv[k]}return true},
       async rollsFor(cid){await N.abrirCamp(cid);return[...Object.values(N.rolls),...Object.values(N.priv)].sort((a,b)=>b.ts-a.ts).slice(0,200)},
       async rewardsFor(cid){await N.abrirCamp(cid);return Object.values(N.rewards).sort((a,b)=>b.ts-a.ts)},
       async saveReward(r){N.rewards[r.id]=r;try{await F.setDoc(N.ref('campaigns',r.campaignId,'rewards',r.id),{ts:r.ts,j:N.enc(r)})}catch(e){N.falha(e,'recompensa')}return r},
@@ -4334,7 +4360,7 @@ function tabCombate(s,d,ed){
   <div class="rollbar"><label class="field" style="flex:1"><span>Rolar dados</span><input class="inp" id="s-expr" placeholder="ex.: 2d20+5, 1d6+1"></label><button class="btn solid" data-act="sheetRoll">${D20} Rolar</button></div>
   <div class="row"><span class="lbl">Ataques</span><span class="spacer"></span>${ed?`<button class="btn sm" data-act="addFromCat" data-k="itens" data-f="arma">Arma do arsenal</button><button class="btn sm solid" data-act="editAtk">Novo ataque</button>`:''}</div>
   ${atks.length?atks.map(a=>{const i=atkInfo(a,d);return `<div class="card"><div class="card-h"><h4>${esc(a.nome)}</h4>${a.src==='item'?'<span class="chip">Inventário</span>':''}${i.auto?'<span class="chip">Automática</span>':''}
-    <div class="acts"><button class="btn sm solid" data-act="attack" data-id="${a.id}" ${ed?'':'disabled'}>Atacar</button>${i.auto?`<button class="btn sm" data-act="attack" data-id="${a.id}" data-rajada="1" ${ed?'':'disabled'} title="–O no ataque, +1 dado de dano${i.compensador?' (compensador anula a penalidade)':''}">Rajada</button>`:''}<button class="btn sm" data-act="damage" data-id="${a.id}" ${ed?'':'disabled'}>Dano</button>${ed?`<button class="ico-btn" data-act="${a.src==='item'?'editItem':'editAtk'}" data-id="${a.id}" title="Editar" aria-label="Editar">✎</button>`:''}${ed&&a.src==='ataque'?`<button class="ico-btn" data-act="delEntry" data-k="ataques" data-id="${a.id}" title="Remover" aria-label="Remover">✕</button>`:''}</div></div>
+    <div class="acts"><button class="btn sm solid" data-act="attack" data-id="${a.id}" ${ed?'':'disabled'}>Atacar</button>${i.auto?`<button class="btn sm" data-act="attack" data-id="${a.id}" data-rajada="1" ${ed?'':'disabled'} title="–O no ataque, +1 dado de dano${i.compensador?' (compensador anula a penalidade)':''}">Rajada</button>`:''}<button class="btn sm" data-act="damage" data-id="${a.id}" ${ed?'':'disabled'}>Dano</button>${ed?`<button class="ico-btn" data-act="dupAtk" data-id="${a.id}" title="${a.src==='item'?'Duplicar como ataque (o item não é copiado)':'Duplicar ataque'}" aria-label="Duplicar">⧉</button><button class="ico-btn" data-act="${a.src==='item'?'editItem':'editAtk'}" data-id="${a.id}" title="Editar" aria-label="Editar">✎</button>`:''}${ed&&a.src==='ataque'?`<button class="ico-btn" data-act="delEntry" data-k="ataques" data-id="${a.id}" title="Remover" aria-label="Remover">✕</button>`:''}</div></div>
     <div class="kv"><span><b>Teste</b>${esc(i.pericia)} ${i.spec.label}${fmtB(i.atkB)}</span><span><b>Dano</b>${esc(i.dmg)}${i.tipos.length?' '+esc(i.tipos.join(', ')):''}</span><span><b>Crítico</b>${i.crit}${i.crit<20?'+':''}/x${i.mult}</span>${a.alcance&&a.alcance!=='—'?`<span><b>Alcance</b>${esc(a.alcance)}</span>`:''}</div>${danosDe(a).some(c=>c.sit)?`<div class="sit-row"><span class="lbl">Situacional</span>${danosDe(a).map((c,ix)=>c.sit?`<button class="cond sit ${sitAtivo(a.id,ix)?'on':''}" data-act="sitTog" data-id="${a.id}" data-i="${ix}" aria-pressed="${sitAtivo(a.id,ix)}" title="${sitAtivo(a.id,ix)?'Ligado: entra no próximo dano':'Clique para incluir no dano'}">+${esc(c.expr)}${c.tipo?' '+esc(c.tipo):''}${c.nome?' · '+esc(c.nome):''}</button>`:'').join('')}</div>`:''}${a.obs?`<p>${esc(a.obs)}</p>`:''}${(a.mods||[]).length?`<div class="fx">${a.mods.map(m=>`<span>${esc(MODS_ARMA.find(x=>x.id===m)?.nome||m)}</span>`).join('')}</div>`:''}</div>`}).join(''):'<div class="empty">Nenhum ataque. Adicione uma arma do arsenal ou crie um ataque.</div>'}
   ${condPanel(s,ed)}`;
 }
@@ -4385,7 +4411,7 @@ function tabInv(s,d,ed){
   ${it.length?it.map(i=>`<div class="card ${i.equipado&&(i.efeitos||[]).length?'active':''}"><div class="card-h"><h4>${esc(i.nome)}${num(i.qtd)>1?` <span class="mono" style="font-size:15.5px">×${i.qtd}</span>`:''}</h4><span class="chip">${esc(TIPO_ITEM[i.tipo]||i.tipo)}</span><span class="chip">Cat. ${ROMAN[itemCategoria(i)]||itemCategoria(i)}</span><span class="chip">${espacoItem(i)} esp.</span>${amaldicoada(i)?'<span class="chip amald-chip" title="Amaldiçoar Arma ativo nesta arma">Amaldiçoada</span>':''}${malItemFx(i).length?`<span class="chip amald-chip">${malItemFx(i).length>1?malItemFx(i).length+' maldições':'Maldição: '+esc(malItemFx(i)[0].nome)}</span>`:''}${i.mascara||i.tipo==='mascara'?'<span class="chip mask-chip">habilita a Máscara</span>':''}${i.livro?`<span class="chip livro">${esc(i.livro)}</span>`:''}
     <div class="acts">${i.tipo!=='municao'&&i.tipo!=='veneno'?`<button class="toggle ${i.equipado?'on':''}" data-act="toggleFx" data-k="itens" data-id="${i.id}" ${ed?'':'disabled'}>${i.tipo==='arma'||i.tipo==='protecao'?(i.equipado?'Equipado':'Equipar'):(i.equipado?'Em uso':'Usar')}</button>`:''}
     ${i.uso?.rolagem?`<button class="btn sm solid" data-act="useItem" data-id="${i.id}" ${ed?'':'disabled'}>Usar</button>`:''}${venBotoes(i,ed)}
-    <button class="ico-btn" data-act="mesaItem" data-id="${i.id}" ${ed?'':'disabled'} title="Mostrar à mesa" aria-label="Mostrar à mesa">👁</button>${ed&&state.editMode?`<button class="ico-btn" data-act="editItem" data-id="${i.id}" title="Editar" aria-label="Editar">✎</button><button class="ico-btn" data-act="delEntry" data-k="itens" data-id="${i.id}" title="Remover" aria-label="Remover">✕</button>`:''}</div></div>
+    <button class="ico-btn" data-act="mesaItem" data-id="${i.id}" ${ed?'':'disabled'} title="Mostrar à mesa" aria-label="Mostrar à mesa">👁</button>${ed?`<button class="ico-btn" data-act="dupItem" data-id="${i.id}" title="Duplicar item" aria-label="Duplicar item">⧉</button>`:''}${ed&&state.editMode?`<button class="ico-btn" data-act="editItem" data-id="${i.id}" title="Editar" aria-label="Editar">✎</button><button class="ico-btn" data-act="delEntry" data-k="itens" data-id="${i.id}" title="Remover" aria-label="Remover">✕</button>`:''}</div></div>
     ${i.tipo==='arma'&&i.arma?`<div class="kv"><span><b>Dano</b>${esc(i.arma.dano)} ${esc((i.arma.danoTipo||'').toLowerCase())}</span><span><b>Crítico</b>${i.arma.crit}/x${i.arma.mult}</span><span><b>Perícia</b>${esc(i.arma.pericia)}</span><span><b>Proficiência</b>${esc(i.arma.prof||'—')}</span>${i.ferramenta?'<span><b>Ferramenta</b>+1 ataque, dano e margem</span>':''}</div>`:''}
     ${i.tipo==='arma'?ritModsHtml(i,ed)+venArmaHtml(s,i,ed):''}${modItemCard(i)}${malItemCard(i)}${i.descricao?`<p>${esc(i.descricao)}</p>`:''}${fxChips(i.efeitos)}</div>`).join(''):'<div class="empty">Inventário vazio.</div>'}`;
 }
@@ -4485,7 +4511,7 @@ function renderRolls(){
       ${(r.lines||[]).map(l=>{if(l.note)return `<div class="note-line">${esc(l.note)}</div>`;const e=extremo(l);
         return `<div class="rl-line ${e?'x-'+e:''}" tabindex="0" aria-label="${esc(l.label)}: ${l.total}"><div class="what">${esc(l.label)}${e==='crit'?' <b class="x-tag crit">CRÍTICO</b>':e==='falha'?' <b class="x-tag falha">FALHA CRÍTICA</b>':''}${l.vs?` <em class="${l.total>=l.vs?'ok':'no'}">vs ${l.vs}: ${l.total>=l.vs?'passou':'falhou'}</em>`:''}
           <div class="rl-dados" role="tooltip"><span class="rl-expr">${esc(prettyExpr(l.expr))}</span>${diceHtml(l.parts,l.critAt)}</div></div><div class="tot tnum">${l.total}</div></div>`}).join('')}</div>`};
-  root.innerHTML=`<div class="rl"><div class="paper rl-panel"><div class="rl-head">${D20}<strong>Registro da mesa</strong>${privBtn('mini')}<button data-act="auditoriaDados" title="Auditoria dos dados: os d20 estão saindo como deveriam?" aria-label="Auditoria dos dados">%</button><button data-act="rlToggle" title="Minimizar" aria-label="Minimizar">–</button></div>
+  root.innerHTML=`<div class="rl"><div class="paper rl-panel"><div class="rl-head">${D20}<strong>Registro da mesa</strong>${privBtn('mini')}<button data-act="auditoriaDados" title="Auditoria dos dados: os d20 estão saindo como deveriam?" aria-label="Auditoria dos dados">%</button>${state.isGM?'<button data-act="rlLimpar" title="Excluir o histórico de rolagens desta campanha" aria-label="Excluir histórico de rolagens">🗑</button>':''}<button data-act="rlToggle" title="Minimizar" aria-label="Minimizar">–</button></div>
     <div class="rl-list">${vis.length?vis.slice(0,150).map(item).join(''):'<div class="empty" style="margin-top:12px">Nenhuma rolagem ainda nesta mesa.</div>'}</div>
     <div class="rl-hint">Passe o mouse (ou toque) numa rolagem para ver os dados.</div>
     <div class="rl-foot"><input id="rl-expr" placeholder="1d20+5" aria-label="Expressão de dados"><button class="btn sm solid" data-act="rlRoll">Rolar</button></div></div></div>`;
@@ -4783,27 +4809,28 @@ function reqOk(s,d,req){if(!req)return true;const m=/^(AGI|FOR|INT|PRE|VIG|NEX)\
 function castModal(rid){
   const s=state.sheet,r=s.rituais.find(x=>x.id===rid);if(!r)return;let forma='b';let auto=true;
   const ws=armasDe(s);const w0=ws.find(i=>i.equipado&&(i.arma.tipoAtq||'corpo')==='corpo')||ws.find(i=>i.equipado)||ws[0];let alvoArma=ritArmaFx(r)&&!ritArmaFx(r).opcional&&w0?w0.id:'';
-  let opcao='',qtd=0,alvosSel=[];const auDe=()=>{const fx=ritArmaFx(r,forma);if(fx&&!fx.opcional&&alvoArma)return null;const a=ritAuto(r,forma,opcao);if(a&&a.opcoes&&!opcao){opcao=Object.keys(a.opcoes)[0];return ritAuto(r,forma,opcao)}return a};
+  let opcao='',qtd=0,alvosSel=[];let modoAlvo='lista',areaPos=null;const auDe=()=>{const fx=ritArmaFx(r,forma);if(fx&&!fx.opcional&&alvoArma)return null;const a=ritAuto(r,forma,opcao);if(a&&a.opcoes&&!opcao){opcao=Object.keys(a.opcoes)[0];return ritAuto(r,forma,opcao)}return a};
   const selPadrao=()=>{const a=auDe();if(!a){alvosSel=[];return}const L=ritCandidatos(s,a);alvosSel=alvosSel.filter(id=>L.some(e=>e.id===id));if(!alvosSel.length&&a.modo==='aliado'&&!a.transfusao){const me=L.find(e=>e.sheetId===s.id);if(me)alvosSel=[me.id]}if(!a.multi)alvosSel=alvosSel.slice(0,1)};selPadrao();
   const draw=()=>{
     const d=derive(s);const opts=[['b','Básico',r.descricao,r.rolagem],...['d','v'].filter(k=>r.formas?.[k]).map(k=>[k,k==='d'?'Discente':'Verdadeiro',r.formas[k].desc+(r.formas[k].req?` (requer ${r.formas[k].req})`:''),r.formas[k].rolagem||r.rolagem])];
-    const cost=ritualCost(s,d,r,forma);const avail=(+s.pe||0)+(+s.peTemp||0);
+    const cost=ritCustoZ(s,d,r,forma);const avail=(+s.pe||0)+(+s.peTemp||0);
     const medo=r.elemento==='Medo';
-    $('#castBody').innerHTML=`<div class="forms">${opts.map(([k,l,desc,rol])=>{const c=ritualCost(s,d,r,k);const over=k!=='b'&&c>d.peTurnoRitual;const semAf=k!=='b'&&/afinidade/i.test((r.formas[k].req||'')+' '+(r.formas[k].desc||''))&&s.afinidade!==r.elemento;return `<button class="form-opt ${forma===k?'on':''}" data-forma="${k}" ${over||semAf?'disabled':''}>${semAf?`<small style="color:var(--stamp)">Requer afinidade com ${esc(r.elemento)}</small>`:''}<strong>${l} · ${c} PE</strong><small>${esc(desc||'')}</small>${rol?`<small>Rolagem: ${esc(rol)}</small>`:''}${over?`<small style="color:var(--stamp)">Acima do limite de ${d.peTurnoRitual} PE</small>`:''}</button>`}).join('')}</div>
-      <div class="kv" style="margin-top:12px"><span><b>Custo</b>${cost} PE (você tem ${avail})</span><span><b>DT do ritual</b>${d.dtRitual}</span><span><b>Execução</b>${esc(r.execucao)}</span>${r.resistencia?`<span><b>Resistência</b>${esc(r.resistencia)}</span>`:''}</div>
+    $('#castBody').innerHTML=`<div class="forms">${opts.map(([k,l,desc,rol])=>{const c=ritCustoZ(s,d,r,k);const over=k!=='b'&&c>d.peTurnoRitual;const semAf=k!=='b'&&/afinidade/i.test((r.formas[k].req||'')+' '+(r.formas[k].desc||''))&&s.afinidade!==r.elemento;return `<button class="form-opt ${forma===k?'on':''}" data-forma="${k}" ${over||semAf?'disabled':''}>${semAf?`<small style="color:var(--stamp)">Requer afinidade com ${esc(r.elemento)}</small>`:''}<strong>${l} · ${c} PE</strong><small>${esc(desc||'')}</small>${rol?`<small>Rolagem: ${esc(rol)}</small>`:''}${over?`<small style="color:var(--stamp)">Acima do limite de ${d.peTurnoRitual} PE</small>`:''}</button>`}).join('')}</div>
+      <div class="kv" style="margin-top:12px"><span><b>Custo</b>${cost} PE (você tem ${avail})</span><span><b>DT do ritual</b>${ritDtZ(s,r,d)}</span><span><b>Execução</b>${esc(r.execucao)}</span>${r.resistencia?`<span><b>Resistência</b>${esc(r.resistencia)}</span>`:''}</div>
       ${medo?`<p class="warn">Ritual de Medo: você perde ${cost} de Sanidade e ${forma==='v'?3:forma==='d'?2:1} de SAN permanente.</p>`:`<label class="chk" style="margin-top:10px"><input type="checkbox" id="castAuto" ${auto?'checked':''}> Rolar o custo do paranormal (Ocultismo contra DT ${20+cost})</label>`}
       ${(()=>{const fx=ritArmaFx(r,forma);if(!fx)return'';return `<div class="cast-arma"><label class="field"><span>${fx.opcional?'Usar Chamejar em uma arma?':'Em qual arma?'}</span><select class="inp" id="castArma">${fx.todosCorpo?`<option value="__todos" ${alvoArma==='__todos'?'selected':''}>Todos os meus ataques corpo a corpo</option>`:''}${fx.unico?`<option value="__prox" ${alvoArma==='__prox'?'selected':''}>Próximo ataque corpo a corpo (qualquer arma)</option>`:''}<option value="">${fx.opcional?'Não, outra escolha do ritual':'Arma de outra pessoa / outro alvo'}</option>${(fx.soCorpo?ws.filter(i=>(i.arma.tipoAtq||'corpo')==='corpo'):ws).map(i=>`<option value="${i.id}" ${i.id===alvoArma?'selected':''}>${esc(i.nome)}${i.equipado?' (equipada)':''}${ritModsDe(i).length?' · já tem rituais':''}</option>`).join('')}</select></label><p class="fx-help">${alvoArma?`A arma fica com ${esc(fx.resumo)} até você encerrar os rituais nela.${fx.dano?' O dano extra é rolado junto com o ataque.':''}`:fx.opcional?'O efeito escolhido é resolvido normalmente.':'Nada muda na sua ficha: o efeito vai para a arma de quem você tocou.'}</p></div>`})()}
-      ${ritAlvoHtml(s,r,forma,auDe(),alvosSel,opcao,qtd)}
+      ${ritZonaHtml(s,r)}${ritAreaHtml(s,r,forma,modoAlvo,areaPos)}${ritAlvoHtml(s,r,forma,auDe(),alvosSel,opcao,qtd)}
       ${cost>avail?`<p class="warn">PE insuficientes.</p>`:''}
       <div class="mfoot"><button class="btn" data-act="closeModal">Cancelar</button><button class="btn red solid" id="castGo" ${cost>avail?'disabled':''}>Conjurar</button></div>`;
   };
   openModal(`<h3>Conjurar ${esc(r.nome)}</h3><div id="castBody"></div>`,'wide');draw();
-  $('#castBody').addEventListener('click',e=>{const b=e.target.closest('[data-forma]');const ra=e.target.closest('[data-ralvo]');if(ra){const a=auDe();const id=ra.dataset.ralvo;if(a&&a.multi)alvosSel=alvosSel.includes(id)?alvosSel.filter(x=>x!==id):[...alvosSel,id];else alvosSel=alvosSel.includes(id)?[]:[id];draw();return}
-    if(b&&!b.disabled){forma=b.dataset.forma;const fx=ritArmaFx(r,forma);if(fx&&fx.unico)alvoArma='__prox';else if(fx&&fx.todosCorpo)alvoArma='__todos';else if(fx&&!fx.opcional&&(!alvoArma||alvoArma==='__prox')){alvoArma=w0?w0.id:''}if(!fx)alvoArma='';selPadrao();draw();return}if(e.target.id==='castGo')doCast()});
+  $('#castBody').addEventListener('click',e=>{const rm=e.target.closest('[data-ritmodo]');if(rm){if(rm.dataset.ritmodo==='lista'){modoAlvo='lista';areaPos=null;draw();return}modoAlvo='mapa';raAbrir(s,r,forma,areaPos,res=>{if(res){areaPos=res;const a=auDe();const L=a?ritCandidatos(s,a):[];alvosSel=res.ids.filter(id=>L.some(x=>x.id===id))}else if(!areaPos)modoAlvo='lista';draw()});return}const b=e.target.closest('[data-forma]');const ra=e.target.closest('[data-ralvo]');if(ra){const a=auDe();const id=ra.dataset.ralvo;if(a&&a.multi)alvosSel=alvosSel.includes(id)?alvosSel.filter(x=>x!==id):[...alvosSel,id];else alvosSel=alvosSel.includes(id)?[]:[id];draw();return}
+    if(b&&!b.disabled){forma=b.dataset.forma;if(areaPos){areaPos=null;alvosSel=[]}if(modoAlvo==='mapa'&&!raSpec(r,forma))modoAlvo='lista';const fx=ritArmaFx(r,forma);if(fx&&fx.unico)alvoArma='__prox';else if(fx&&fx.todosCorpo)alvoArma='__todos';else if(fx&&!fx.opcional&&(!alvoArma||alvoArma==='__prox')){alvoArma=w0?w0.id:''}if(!fx)alvoArma='';selPadrao();draw();return}if(e.target.id==='castGo')doCast()});
   $('#castBody').addEventListener('change',e=>{if(e.target.id==='castAuto')auto=e.target.checked;if(e.target.id==='castArma'){alvoArma=e.target.value;selPadrao();draw()}if(e.target.id==='ritOpcao'){opcao=e.target.value;draw()}if(e.target.id==='ritQtd')qtd=+e.target.value||0});
   async function doCast(){
-    const d=derive(s);const cost=ritualCost(s,d,r,forma);if(!spendPE(s,d,cost-d.custoExtra,1))return;
-    const fl={b:'',d:' (discente)',v:' (verdadeiro)'}[forma];const lines=[{note:`Conjurou ${r.nome}${fl} · ${r.elemento} ${r.circulo}º · –${cost} PE · DT ${d.dtRitual}`}];
+    if(ritZonaMods(s,r).bloqueia&&!await confirmBox('Você está dentro de Dissonância Acústica e, pela regra, não pode conjurar. Conjurar mesmo assim?','Conjurar'))return;
+    let raExpr='';const d=derive(s);const cost=ritCustoZ(s,d,r,forma);if(!spendPE(s,d,cost-d.custoExtra,1))return;
+    const fl={b:'',d:' (discente)',v:' (verdadeiro)'}[forma];const lines=[{note:`Conjurou ${r.nome}${fl} · ${r.elemento} ${r.circulo}º · –${cost} PE · DT ${ritDtZ(s,r,d)}`}];
     if(r.elemento==='Medo'){const perm=forma==='v'?3:forma==='d'?2:1;s.san=Math.max(0,(+s.san||0)-cost);s.sanPerm=(+s.sanPerm||0)+perm;lines.push({note:`Custo do Medo: –${cost} SAN e –${perm} SAN permanente.`})}
     else if(auto){const p=d.per.Ocultismo;const dt=20+cost;const t=mkLine('Custo paranormal (Ocultismo)',testExpr(p.base,p.dmod,p.total),null,dt);lines.push(t);
       if(t.total<dt){s.san=Math.max(0,(+s.san||0)-cost);let msg=`Falhou: –${cost} SAN.`;if(dt-t.total>=5){s.sanPerm=(+s.sanPerm||0)+1;msg+=' Falhou por 5 ou mais: –1 SAN permanente.'}lines.push({note:msg})}}
@@ -4816,7 +4843,7 @@ function castModal(rid){
       lines.push({note:`${r.nome}${fl} carregado: ${fxA.resumo}. Entra sozinho no próximo ataque corpo a corpo que acertar.`})}
     else if(fxA&&alvoArma){const it=ligarRitualArma(s,r,forma,alvoArma,fxA,fl);if(it){lines.push({note:`${it.nome} agora tem ${fxA.resumo}${fxA.amaldicoada?' (amaldiçoada)':''}. ${fxA.dano?'O dano extra é rolado ao atacar. ':''}Encerre na arma quando a cena acabar.`});if(/sustentada/i.test(r.duracao)){r.ativo=true;r.armaVinc=it.id;r.formaAtiva=forma}}}
     else if(fxA&&!fxA.opcional)lines.push({note:`Ritual na arma de outra pessoa: ela causa ${fxA.resumo}. Quem ataca rola o extra.`});
-    if(rol){const flat=isDice(rol)&&['dano','cura','dreno'].includes(tipo)?d.danoRitual:0;const rolM=tipo==='dano'&&d.dadosM?addDice(rol,d.dadosM):rol;const L=mkLine(`${tipo==='cura'?'Cura':tipo==='pvtemp'?'PV temporários':tipo==='dreno'?'Dano (cura metade)':tipo==='dano'?'Dano':'Efeito'} · ${r.nome}${rolM!==rol?' (máscara)':''}`,rolM+(flat?fmtB(flat):''));lines.push(L);
+    if(rol){const flat=isDice(rol)&&['dano','cura','dreno'].includes(tipo)?d.danoRitual:0;const rolM=tipo==='dano'&&d.dadosM?addDice(rol,d.dadosM):rol;const L=mkLine(`${tipo==='cura'?'Cura':tipo==='pvtemp'?'PV temporários':tipo==='dreno'?'Dano (cura metade)':tipo==='dano'?'Dano':'Efeito'} · ${r.nome}${rolM!==rol?' (máscara)':''}`,raExpr=ritZonaExpr(s,r,rolM+(flat?fmtB(flat):'')));lines.push(L);if(raExpr!==rolM+(flat?fmtB(flat):''))lines.push({note:'Dano fixado pela névoa em que você está.'});
       if(tipo==='cura')applies.push({k:'pv',v:L.total,label:`Curar ${L.total} PV em mim`});
       if(tipo==='pvtemp')applies.push({k:'pvTemp',v:L.total,label:`Receber ${L.total} PV temporários`});
       if(tipo==='dreno')applies.push({k:'pv',v:Math.floor(L.total/2),label:`Recuperar ${Math.floor(L.total/2)} PV`});}
@@ -4827,8 +4854,8 @@ function castModal(rid){
     else if(ef.length||/sustentada/i.test(r.duracao)){r.ativo=true;r.formaAtiva=forma;r.attrEscolha=au&&au.attr||null;lines.push({note:ef.length?'Efeitos aplicados na ficha enquanto o ritual durar.':'Ritual sustentado: pague 1 PE no início de cada turno.'})}
     let enviados=false;if(au&&alvosSel.length){const Lr=rol?lines.filter(l=>!l.note).pop():null;const msgs=await ritAplicarAlvos(s,r,forma,fl,au,alvosSel,Lr,tipo,opcao,qtd);msgs.forEach(m=>lines.push({note:m}));enviados=true;if(tipo==='cura'||au.transfusao)applies.length=0}
     const Ld=!enviados&&rol&&tipo==='dano'?lines.filter(l=>!l.note).pop():null;
-    const envio=Ld?{valor:Ld.total,tipo:normTipo(r.danoTipo||(r.elemento==='Medo'?'mental':r.elemento)),atacante:s.nome,arma:r.nome+fl,teste:forma==='d'&&/Decad/i.test(r.nome)?null:testeDeRitualAuto(r,d.dtRitual,forma,opcao)}:null;
-    await saveSheet(s);logRoll(lines);resultModal(`${r.nome}${fl}`,lines,applies,envio);
+    const envio=Ld?{valor:Ld.total,tipo:normTipo(r.danoTipo||(r.elemento==='Medo'?'mental':r.elemento)),atacante:s.nome,arma:r.nome+fl,teste:forma==='d'&&/Decad/i.test(r.nome)?null:testeDeRitualAuto(r,ritDtZ(s,r,d),forma,opcao)}:null;
+    if(areaPos){try{raSalvarZona(s,r,forma,areaPos,{expr:raExpr,tipo,opcao})}catch(e){}}await saveSheet(s);logRoll(lines);resultModal(`${r.nome}${fl}`,lines,applies,envio);
   }
 }
 
@@ -7296,6 +7323,7 @@ function perfilDano(e){
     P.imun=tiposNoTexto(s.imun);P.vuln=tiposNoTexto(s.vuln);
     (s.elementos||[]).forEach(el=>{const o=typeof OPRESSOR!=='undefined'?OPRESSOR[el]:'';if(o){const k=o.toLowerCase();if(!P.vuln.has(k))P.vulnEl.add(k);P.vuln.add(k)}});
   }
+  try{const zv=ritZonaVuln(e);if(zv.length)tiposNoTexto(zv.join(', ')).forEach(k=>P.vuln.add(k))}catch(x){}
   return P;
 }
 /* rola várias partes tipadas como uma linha só */
@@ -7432,6 +7460,7 @@ function drAbrir(id){const r=Col.get('dmgReq',id);if(!r)return drBadge();drAbert
 let drLimpo=0;
 function drLimpar(){if(!state.isGM||Date.now()-drLimpo<60000)return;drLimpo=Date.now();const ag=Date.now();Col.list('dmgReq').forEach(r=>{if((r.feito&&ag-r.ts>600e3)||ag-r.ts>6*3600e3)Col.del('dmgReq',r.id)})}
 function drChecar(){drLimpar();
+  try{drAutoCura()}catch(e){console.warn(e)}
   drBadge();if(!state.camp)return;const L=drPendentes().filter(r=>!drAbertos.has(r.id));
   if(L.length&&!document.querySelector('#modal .overlay'))drAbrir(L[0].id);
 }
@@ -7465,6 +7494,8 @@ function abrirReceberDano(entryId,pre={}){
       return{v,rd:man!=null?man:rdContra(e,'',st.melee,false),final:met?Math.floor(fin/2):fin,G,met}}
     const v=Math.max(0,num(st.valor));const r=danoFinal(e,[{tipo:st.tipo,valor:v}],st.melee,0,man);return{v,rd:r.gen,final:met?Math.floor(r.final/2):r.final,G:golpes.length?golpesEf():[],met,det:r.det};
   }
+  /* dano massivo: conta só o MAIOR golpe isolado, não a soma da rodada */
+  function maiorUnico(c,fin){if(!c||!c.final)return 0;if(st.valorMan||!c.G||!c.G.length)return fin;const hits=c.G.filter(g=>g.acertou).map(g=>+g.fin||0);if(!hits.length)return fin;const m=Math.max(...hits)*(c.met?.5:1);return Math.floor(m*fin/c.final)}
   function venenoHtml(){
     if(!st.venenos.length)return'';const d=isPC?derive(e.s):null;
     return `<div class="rd-ven"><div class="lbl">Testes de resistência</div>${st.venenos.map((v,ix)=>{const p=d?d.per[v.res]:null;const habs=isPC?(e.s.habilidades||[]).filter(h=>new RegExp(v.res+'|veneno|toxina|doen','i').test(h.descricao||'')):[];
@@ -7506,7 +7537,7 @@ function abrirReceberDano(entryId,pre={}){
         ${st.modo==='dano'?`<label class="field"><span>Tipo</span><select class="inp" id="rdTipo">${TIPOS_DANO.map(t=>`<option ${t===st.tipo?'selected':''}>${t}</option>`).join('')}</select></label>`:''}</div>
       ${st.modo==='dano'?`<div class="row" style="flex-wrap:wrap;gap:14px;margin-top:6px"><label class="chk"><input type="checkbox" id="rdMelee" ${st.melee?'checked':''}> Ataque corpo a corpo</label>
         <label class="field" style="max-width:150px"><span>RD por golpe</span><input class="inp" id="rdRD" type="number" value="${c.rd}"></label></div>
-        <div class="atk-resumo"><span>Dano final: <b>${c.final}</b>${c.det&&c.det.some(x=>x.nota)?` · ${esc(c.det.map(x=>x.nota).filter(Boolean).join(', '))}`:''}${(()=>{const P=perfilDano(e);const L=[...P.vuln].map(x=>x+(P.vulnEl.has(x)?' (elemento)':''));return L.length||P.imun.size?` <small class="muted">· ${L.length?'vulnerável a '+esc(L.join(', ')):''}${L.length&&P.imun.size?' · ':''}${P.imun.size?'imune a '+esc([...P.imun].join(', ')):''}</small>`:''})()}${c.rd&&!golpes.length?` (${c.v} – RD ${c.rd})`:''}${pcMental?' · vai para a Sanidade':''}</span>${c.final&&i.pvMax&&!pcMental&&c.final>=i.pvMax/2?`<span class="warn" style="margin:0">Dano massivo: Fortitude DT ${15+2*Math.floor(c.final/10)} ou cai a 0 PV.</span>`:''}</div>`:''}
+        <div class="atk-resumo"><span>Dano final: <b>${c.final}</b>${c.det&&c.det.some(x=>x.nota)?` · ${esc(c.det.map(x=>x.nota).filter(Boolean).join(', '))}`:''}${(()=>{const P=perfilDano(e);const L=[...P.vuln].map(x=>x+(P.vulnEl.has(x)?' (elemento)':''));return L.length||P.imun.size?` <small class="muted">· ${L.length?'vulnerável a '+esc(L.join(', ')):''}${L.length&&P.imun.size?' · ':''}${P.imun.size?'imune a '+esc([...P.imun].join(', ')):''}</small>`:''})()}${c.rd&&!golpes.length?` (${c.v} – RD ${c.rd})`:''}${pcMental?' · vai para a Sanidade':''}</span>${isPC&&c.final&&i.pvMax&&!pcMental&&maiorUnico(c,c.final)>=i.pvMax/2?`<span class="warn" style="margin:0">Dano massivo${c.G&&c.G.filter(g=>g.acertou).length>1?' (num único golpe)':''}: Fortitude DT ${15+2*Math.floor(maiorUnico(c,c.final)/10)} ou cai a 0 PV.</span>`:''}</div>`:''}
       ${venenoHtml()}
       <div class="mfoot">${pre.reqId?`<button class="btn" id="rdDepois">Depois</button>`:'<button class="btn" data-act="closeModal">Cancelar</button>'}<button class="btn ${st.modo==='dano'?'red':''} solid" id="rdGo">${st.modo==='dano'?(c.final?'Aplicar dano':'Confirmar'):st.modo==='cura'?'Curar':'Aplicar'}</button></div>`;
   }
@@ -7574,11 +7605,10 @@ function abrirReceberDano(entryId,pre={}){
         let resto=fin;const t=+s.pvTemp||0;const usado=Math.min(t,resto);s.pvTemp=t-usado;resto-=usado;
         const b=+s.pv||0;s.pv=Math.max(0,b-resto);msg+=`${s.nome} sofreu ${fin} de dano${c.rd?` (RD ${c.rd})`:''}${usado?`, ${usado} nos PV temporários`:''}: PV ${b} → ${s.pv}.`;
         const d=derive(s);
-        if(s.pv>0&&fin>=d.pvMax/2){const dt=15+2*Math.floor(fin/10);const r=d.per.Fortitude;const L=mkLine(`Dano massivo · Fortitude DT ${dt}`,testExpr(r.base,r.dmod,r.total),null,dt);logRoll([L],{char:s.nome});if(L.total<dt){s.pv=0;msg+=` Falhou no teste de dano massivo (${L.total}): cai a 0 PV.`}else msg+=` Resistiu ao dano massivo (${L.total}).`}
+        const mu=maiorUnico(c,fin);if(s.pv>0&&mu>=d.pvMax/2){const dt=15+2*Math.floor(mu/10);const r=d.per.Fortitude;const L=mkLine(`Dano massivo · Fortitude DT ${dt}`,testExpr(r.base,r.dmod,r.total),null,dt);logRoll([L],{char:s.nome});if(L.total<dt){s.pv=0;msg+=` Falhou no teste de dano massivo (${L.total}): cai a 0 PV.`}else msg+=` Resistiu ao dano massivo (${L.total}).`}
         if(b>0&&s.pv===0){s.condicoes=[...new Set([...(s.condicoes||[]),'inconsciente'])];msg+=' Inconsciente e morrendo: três turnos na cena e morre. Medicina DT 20 estabiliza.'}
       }else if(s){
         const b=+s.pv||0;s.pv=Math.max(0,b-fin);msg+=`${s.nome} sofreu ${fin} de dano${c.rd?` (RD ${c.rd})`:''}: PV ${b} → ${s.pv}.`;
-        if(s.pv>0&&fin>=(+s.pvMax||0)/2){const dt=15+2*Math.floor(fin/10);const v=s.fort||{d:1,b:0};const L=mkLine(`Dano massivo · Fortitude DT ${dt}`,testExpr(+v.d||1,0,+v.b||0),null,dt);logRoll([L],{char:s.nome,secret:privado()});if(L.total<dt){s.pv=0;msg+=` Falhou no dano massivo: cai a 0 PV.`}}
         if(s.pv===0)msg+=' Derrotado.';
       }else if(e.raw.pvMax){const b=+e.raw.pv||0;const n=Math.max(0,b-fin);Col.set('ini',e.id,{pv:n});e.raw.pv=n;msg+=`${e.nome} sofreu ${fin} de dano: PV ${b} → ${n}.`}
       else msg+=`${e.nome} sofreu ${fin} de dano.`;
@@ -7657,7 +7687,7 @@ function paramedicoModal(s,h){
     if(alvo==='eu'){const b0=+s.pv||0;s.pv=Math.min(d.pvMax,b0+L.total);if(s.pv>0){s.condicoes=(s.condicoes||[]).filter(x=>x!=='inconsciente');s.morte=0}msg=`${s.nome} recuperou ${s.pv-b0} PV.`}
     else{const t=sheetById(alvo);const e=combateEntradas().find(x=>x.sheetId===alvo)||{id:'s:'+alvo,sheetId:alvo,s:t,nome:t.nome,tipo:t.type,raw:{}};
       if(canEdit(t)&&controladorDe(e)===state.user.id){if(t.type==='pc'){const dt=derive(t);const b0=+t.pv||0;t.pv=Math.min(dt.pvMax,b0+L.total);msg=`${t.nome} recuperou ${t.pv-b0} PV.`}else{const b0=+t.pv||0;t.pv=Math.min(+t.pvMax||0,b0+L.total);msg=`${t.nome} recuperou ${t.pv-b0} PV.`}await Store.saveSheet(t)}
-      else{enviarDano(e,{modo:'cura',valor:L.total,atacante:s.nome,arma:h.nome});msg=`Cura de ${L.total} PV enviada para ${t.nome}.`}}
+      else{enviarDano(e,{modo:'cura',auto:true,valor:L.total,atacante:s.nome,arma:h.nome});msg=`${t.nome} recebe ${L.total} PV de cura (aplicada automaticamente).`}}
     closeModal();await saveSheet(s);logRoll([{note:`Usou ${h.nome} (–${n+d.custoExtra} PE)`},L,{note:msg}]);toast(esc(msg));
   });
   $('#pmBody').addEventListener('change',ev=>{if(ev.target.id==='pmAlvo'){alvo=ev.target.value;}});
@@ -7812,6 +7842,7 @@ function bmRender(){
   bmWireBarra(sec);bmWirePainel(sec);
 }
 function bmDesenhoSvg(d,id){
+  if(d&&d.tipo==='ritarea')return raZonaSvg(d,id);
   const sw=d.esp||4;const mov=id&&bmPodeApagar(d)?'movel':'';
   const base=`stroke="${d.cor||'#f3d36a'}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" data-desenho="${id||''}" class="${mov}"`;
   const hit=f=>id?f.replace(/^<(\w+)/,`<$1 class="bm-hit ${mov}" data-desenho="${id}" stroke="transparent" stroke-width="${sw+18}" fill="none"`):'';
@@ -7821,7 +7852,7 @@ function bmDesenhoSvg(d,id){
   if(d.tipo==='circ'&&d.ret){const[x1,y1,x2,y2]=d.ret;const r=Math.hypot(x2-x1,y2-y1);const m=Math.round(r/BM_CELL*bmMetros()*10)/10;return `<g><circle cx="${x1}" cy="${y1}" r="${r}" ${base} fill="${d.cor}" fill-opacity=".14"/><text x="${x1}" y="${y1}" class="bm-area-txt" fill="${d.cor}">${String(m).replace('.',',')}m</text></g>`}
   return '';
 }
-function bmDesenhoDeslocado(d,dx,dy){const n={...d};if(d.pts)n.pts=d.pts.map(p=>[Math.round(p[0]+dx),Math.round(p[1]+dy)]);if(d.ret){n.ret=[d.ret[0]+dx,d.ret[1]+dy,d.ret[2]+dx,d.ret[3]+dy].map(v=>Math.round(v))}return n}
+function bmDesenhoDeslocado(d,dx,dy){const n={...d};if(d.tipo==='ritarea'){n.x=Math.round(d.x+dx);n.y=Math.round(d.y+dy);return n}if(d.pts)n.pts=d.pts.map(p=>[Math.round(p[0]+dx),Math.round(p[1]+dy)]);if(d.ret){n.ret=[d.ret[0]+dx,d.ret[1]+dy,d.ret[2]+dx,d.ret[3]+dy].map(v=>Math.round(v))}return n}
 function bmRenderDesenhos(extra){if(!bmNode)return;const svg=bmNode.querySelector('.bm-desenhos');if(!svg)return;const cid=bmCfg().cenaAtiva;const D=Col.all('bmDes');const lista=Object.keys(D).filter(k=>D[k].cena===cid).sort((a,b)=>(D[a].ts||0)-(D[b].ts||0));svg.innerHTML=lista.map(k=>bmDesenhoSvg(D[k],k)).join('')+(extra?bmDesenhoSvg(extra):'')}
 function bmPodeApagar(d){return bmEhMestre()||(d&&d.autor===state.user.id)}
 function bmRenderNevoa(){
@@ -7958,6 +7989,7 @@ function bmMedida(a,b,mov){
 }
 function bmCentroCelula(w){return{x:(Math.floor(w.x/BM_CELL)+.5)*BM_CELL,y:(Math.floor(w.y/BM_CELL)+.5)*BM_CELL}}
 function bmWireViewport(vp){
+  try{raWire(vp)}catch(e){}
   const pts=new Map();let pinca=null;
   vp.addEventListener('wheel',ev=>{ev.preventDefault();bmZoomEm(bmView.z*Math.exp(-ev.deltaY*.0015),ev.clientX,ev.clientY)},{passive:false});
   vp.addEventListener('contextmenu',ev=>ev.preventDefault());
@@ -8369,7 +8401,7 @@ const ESCUDO=[
   ['condicoes','Condições',()=>`<input class="inp" id="escBusca" placeholder="Filtrar condições…" value="${esc(esc_.busca)}" aria-label="Filtrar condições">
     <div class="esc-conds">${Object.entries(CONDICOES).filter(([k,c])=>!esc_.busca||(c.nome+' '+c.desc).toLowerCase().includes(esc_.busca.toLowerCase())).map(([k,c])=>{const[co,ma]=corta(c.desc);return ES(`${COND_ICONE[k]||''} ${c.nome}`,esc(co)+(c.grupo?` <span class="chip">${esc(c.grupo)}</span>`:''),ma?`<p>${esc(ma)}</p>`:'',!!esc_.busca)}).join('')}</div>`],
   ['dano','Dano e morte',()=>`${ES('Crítico','Multiplica só os dados da arma.','<p>Bônus fixos e dados extras não multiplicam.</p>')}
-    ${ES('Dano massivo','Metade dos PV de uma vez: Fortitude DT 15 +2 a cada 10.','<p>Sofrer de uma vez metade ou mais dos PV totais sem cair a 0 exige o teste; falhou, cai a 0 PV.</p>')}
+    ${ES('Dano massivo','Metade dos PV num único ataque: Fortitude DT 15 +2 a cada 10.','<p>Só para personagens de jogador. Sofrer num único ataque metade ou mais dos PV totais sem cair a 0 exige o teste; falhou, cai a 0 PV. Vários ataques na mesma rodada não se somam. Ameaças não fazem esse teste.</p>')}
     ${ES('Machucado / Morrendo','≤ metade dos PV: machucado. 0 PV: morrendo.','<p>Morrendo: inconsciente; três turnos iniciados morrendo na cena = morte. Medicina DT 20 estabiliza; curar 1 PV acorda.</p>')}
     ${ES('Perturbado / Enlouquecendo','< metade da SAN: perturbado (–1d20 em Intelecto e Presença). SAN 0: enlouquecendo.','<p>Perturbado: –1d20 em todos os testes de Intelecto e Presença e efeito de insanidade na primeira vez na cena. Enlouquecendo: três turnos = insano (vira NPC). Diplomacia DT 20 ou curar 1 SAN encerra.</p>')}
     ${ES('Tipos de dano',esc(TIPOS_DANO.slice(0,6).join(', '))+'…',`<p>${TIPOS_DANO.slice(0,-1).join(', ')}. Dano mental reduz Sanidade de personagens (e PV de ameaças da Realidade). Perda de vida ignora resistência.</p>`)}
@@ -8815,7 +8847,7 @@ async function ritAplicarAlvos(s,r,forma,fl,a,ids,L,tipo,opcao,qtd){
   const cand=ritCandidatos(s,a);const alvos=ids.map(id=>cand.find(e=>e.id===id)).filter(Boolean);
   const me=(ents.find(x=>x.sheetId===s.id)||{}).id||null;
   if(a.modo==='inimigo'){
-    const teste=testeDeRitualAuto(r,d.dtRitual,forma,opcao);
+    const teste=testeDeRitualAuto(r,ritDtZ(s,r,d),forma,opcao);
     const tipoD=normTipo(a.danoTipo||r.danoTipo||(r.elemento==='Medo'?'mental':r.elemento));
     const valor=L&&tipo==='dano'&&!a.semDanoAgora?L.total:0;
     for(const e of alvos){
@@ -8856,14 +8888,14 @@ const RIT_DESC_OLD={};
   RITUAIS.forEach(r=>{const d=RIT_DESC_DET[base(r.nome)];if(!d)return;
     const old={d:r.descricao,f:{}};
     if(d.d)r.descricao=d.d;
-    if(r.formas&&d.f)['d','v'].forEach(k=>{if(r.formas[k]&&d.f[k]){old.f[k]=r.formas[k].desc;r.formas[k].desc=d.f[k]}});
+    if(r.formas&&d.f)['d','v'].forEach(k=>{if(r.formas[k]&&d.f[k]){old.f[k]=r.formas[k].desc;(old.f2=old.f2||{})[k]=d.f[k];r.formas[k].desc=r.formas[k].req?d.f[k].replace(/\s*Requer [^.]*\.\s*$/,''):d.f[k]}});
     RIT_DESC_OLD[r.nome]=old;});
 })();
 function ritDescSync(s){
   if(!s||!Array.isArray(s.rituais))return;
   s.rituais.forEach(x=>{const o=RIT_DESC_OLD[x.nome];if(!o)return;const c=RITUAIS.find(r=>r.nome===x.nome);if(!c)return;
     if(!x.descricao||x.descricao===o.d)x.descricao=c.descricao;
-    if(x.formas&&c.formas)['d','v'].forEach(k=>{if(x.formas[k]&&c.formas[k]&&(!x.formas[k].desc||x.formas[k].desc===o.f[k]))x.formas[k].desc=c.formas[k].desc});});
+    if(x.formas&&c.formas)['d','v'].forEach(k=>{if(x.formas[k]&&c.formas[k]&&(!x.formas[k].desc||x.formas[k].desc===o.f[k]||(o.f2&&x.formas[k].desc===o.f2[k])))x.formas[k].desc=c.formas[k].desc});});
 }
 
 /* ===== v41: Calendário da campanha ===== */
@@ -8948,5 +8980,267 @@ Object.assign(A,{
   calEditar:el=>{const n=Col.get('cal',el.dataset.id);if(!n||!calPodeEditar(n))return;openModal(`<h2>Editar anotação</h2><div class="cal-form"><select id="calTipo">${Object.entries(CAL_TIPOS).map(([k,t])=>`<option value="${k}" ${n.tipo===k?'selected':''}>${t.i} ${t.n}</option>`).join('')}</select><label class="lbl">Dia<input type="date" id="calData" value="${n.data}"></label><textarea id="calTxt" rows="4">${esc(n.texto||'')}</textarea><button class="btn solid" data-act="calSalvarNota" data-id="${el.dataset.id}">Salvar</button></div>`,'cal-modal')},
   calSalvarNota:el=>{const n=Col.get('cal',el.dataset.id);if(!n)return;const tx=($('#calTxt').value||'').trim();const d=$('#calData').value;if(!tx||!calParse(d)){toast('Preencha o texto e a data.','err');return}
     Col.set('cal',el.dataset.id,{...n,texto:tx.slice(0,2000),tipo:$('#calTipo').value,data:d,editadoEm:Date.now()},{merge:false});calModalDia(d);softRender()},
+});
+
+/* =====================================================================
+   v42 · ÁREAS DE RITUAL NO MAPA
+   · Na conjuração, rituais com área podem ser posicionados no mapa
+     (círculo, cone ou quadrado). Quem estiver dentro vira alvo e recebe
+     o teste de resistência sozinho.
+   · Áreas que duram (cena, sustentada, rodadas) ficam no mapa como zona
+     (coleção bmDes, tipo 'ritarea'). As regras da zona valem para quem
+     está dentro: Cinerária, Rejeitar Névoa, Dissonância, Purgatório...
+   ===================================================================== */
+const RA_AREAS={
+  'Nuvem de Cinzas':{b:{f:'circ',m:6,zona:1}},
+  'Cinerária':{b:{f:'circ',m:6,zona:1}},
+  'Rejeitar Névoa':{b:{f:'circ',m:6,zona:1}},
+  'Dissonância Acústica':{b:{f:'circ',m:6,zona:1},d:null,v:{f:'circ',m:6,zona:1}},
+  'Miasma Entrópico':{b:{f:'circ',m:6},d:{f:'circ',m:6},v:{f:'circ',m:6,zona:1,reap:1,dur:'3 rodadas'}},
+  'Paradoxo':{b:{f:'circ',m:6},d:{f:'circ',m:.75,zona:1,reap:1},v:{f:'circ',m:6}},
+  'Transfigurar Água':{b:{f:'circ',m:30,zona:1}},
+  'Poeira da Podridão':{b:{f:'circ',m:6,zona:1,reap:1}},
+  'Tentáculos de Lodo':{b:{f:'circ',m:6,zona:1,reap:1},v:{f:'circ',m:9,zona:1,reap:1}},
+  'Purgatório':{b:{f:'circ',m:6,zona:1}},
+  'Vomitar Pestes':{b:{f:'quad',m:3,zona:1,reap:1},v:{f:'quad',m:6,zona:1,reap:1}},
+  'Dissipar Ritual':{b:{f:'circ',m:3}},
+  'Deflagração de Energia':{b:{f:'circ',m:15,orig:'eu'}},
+  'Presença do Medo':{b:{f:'circ',m:9,orig:'eu',zona:1,reap:1,segue:1}},
+  'Detecção de Ameaças':{b:{f:'circ',m:18,orig:'eu',zona:1,segue:1}},
+  'Capturar Momento':{b:null,d:{f:'circ',m:18},v:{f:'circ',m:18}},
+  'Aurora da Verdade':{b:{f:'circ',m:3,zona:1},d:{f:'circ',m:9,zona:1},v:{f:'circ',m:9,zona:1}},
+  'Esfolar':{b:null,d:{f:'circ',m:6},v:{f:'circ',m:6}},
+  'Sopro do Caos':{b:{f:'cone',m:4.5}},
+};
+/* regras das zonas para quem conjura DE DENTRO delas */
+const RA_REGRAS={
+  'Cinerária':{b:{dt:5,txt:'DT +5'},d:{dt:5,custo:-2,txt:'DT +5 e custo –2 PE'},v:{dt:5,dmax:1,txt:'DT +5 e dano máximo'}},
+  'Rejeitar Névoa':{b:{custoCirc:2,exec:1,anula:'Cinerária',txt:'custo +2 PE por círculo e execução um passo maior'},d:{custoCirc:2,exec:1,dt:-5,anula:'Cinerária',txt:'custo +2 PE por círculo, execução maior e DT –5'},v:{custoCirc:2,exec:1,dt:-5,dmin:1,anula:'Cinerária',txt:'custo +2 PE por círculo, execução maior, DT –5 e dano mínimo'}},
+  'Dissonância Acústica':{b:{bloqueia:1,txt:'surdo e sem poder conjurar rituais'}},
+};
+const RA_ALCANCE={curto:9,'médio':18,medio:18,longo:36,extremo:90};
+const RA_CORES={Sangue:'#d33a3a',Morte:'#9aa0a8',Conhecimento:'#f0c040',Energia:'#b06cff',Medo:'#e8e8e8'};
+const RA_CONE=Math.atan(.5)+1e-3;
+
+function raSpec(r,forma){
+  const T=RA_AREAS[ritBase(r)];if(T){const x=forma in T?T[forma]:T.b;return x?{...x}:null}
+  const t=String(r.alvo||'');if(/pessoal/i.test(r.alcance||'')&&!/explos|emana/i.test(t))return null;
+  const m=t.match(/(esfera|nuvem|c[ií]rculo|[áa]rea|explos[ãa]o|emana[çc][ãa]o)[^\d]*(\d+(?:,\d+)?)\s*m/i);
+  return m?{f:'circ',m:parseFloat(m[2].replace(',','.')),zona:!/instant/i.test(r.duracao||''),orig:/emana/i.test(m[1])?'eu':''}:null;
+}
+const raFl=f=>({b:'',d:' (discente)',v:' (verdadeiro)'}[f]||'');
+const raPx=m=>m/bmMetros()*BM_CELL;
+function raCelulas(e,i,cena){const t=bmTokenDe(e,i,cena);const n=t.tam||1;const out=[];for(let a=0;a<n;a++)for(let b=0;b<n;b++)out.push({x:(t.x+a+.5)*BM_CELL,y:(t.y+b+.5)*BM_CELL});return{t,cel:out,c:{x:(t.x+n/2)*BM_CELL,y:(t.y+n/2)*BM_CELL}}}
+function raEntradaDe(sid){const ents=bmEntradas();const i=ents.findIndex(x=>x.sheetId===sid);return i<0?null:{e:ents[i],i}}
+/* geometria efetiva (zonas que seguem o conjurador se movem com o token) */
+function raGeo(z){
+  if(z.segue&&z.ancora){const ents=bmEntradas();const i=ents.findIndex(x=>x.id===z.ancora);if(i>=0){const c=raCelulas(ents[i],i,bmCena()).c;return{...z,x:c.x,y:c.y}}}
+  return z;
+}
+function raPontoDentro(z,p){
+  const g=raGeo(z);
+  if(g.forma==='circ')return Math.hypot(p.x-g.x,p.y-g.y)<=g.R+.5;
+  if(g.forma==='quad')return Math.abs(p.x-g.x)<=g.R/2+.5&&Math.abs(p.y-g.y)<=g.R/2+.5;
+  if(g.forma==='cone'){const d=Math.hypot(p.x-g.x,p.y-g.y);if(d<1||d>g.R+.5)return false;let a=Math.atan2(p.y-g.y,p.x-g.x)-g.ang;a=Math.atan2(Math.sin(a),Math.cos(a));return Math.abs(a)<=RA_CONE}
+  return false;
+}
+function raQuemDentro(z,exclui){
+  const cena=bmCena();if(!cena)return[];const ents=bmEntradas();
+  return ents.filter((e,i)=>{if(exclui&&exclui(e))return false;const t=bmTokenDe(e,i,cena);if(t.oculto&&!bmEhMestre())return false;return raCelulas(e,i,cena).cel.some(p=>raPontoDentro(z,p))});
+}
+/* zonas ativas na cena */
+function raZonas(){try{const cid=bmCfg().cenaAtiva;if(!cid)return[];const D=Col.all('bmDes');return Object.keys(D).filter(k=>D[k].tipo==='ritarea'&&D[k].cena===cid).map(k=>({...D[k],id:k}))}catch(e){return[]}}
+function raZonasSobre(sid){
+  const en=raEntradaDe(sid);if(!en)return[];const cena=bmCena();if(!cena)return[];
+  const cel=raCelulas(en.e,en.i,cena).cel;let zs=raZonas().filter(z=>cel.some(p=>raPontoDentro(z,p)));
+  const anula=new Set();zs.forEach(z=>{const R=(RA_REGRAS[z.base]||{});const g=R[z.formaR]||R.b;if(g&&g.anula)anula.add(g.anula)});
+  return zs.filter(z=>!anula.has(z.base));
+}
+/* modificadores para quem conjura de dentro de zonas */
+function ritZonaMods(s,r){
+  const o={dt:0,custo:0,dmax:false,dmin:false,bloqueia:false,exec:0,txt:[]};if(!s)return o;
+  raZonasSobre(s.id).forEach(z=>{const R=RA_REGRAS[z.base];if(!R)return;const g=R[z.formaR]||R.b;if(!g)return;
+    o.dt+=g.dt||0;o.custo+=(g.custo||0)+(g.custoCirc?g.custoCirc*(+r.circulo||1):0);if(g.dmax)o.dmax=true;if(g.dmin)o.dmin=true;if(g.bloqueia)o.bloqueia=true;o.exec+=g.exec||0;
+    o.txt.push(`${z.nome}: ${g.txt}`)});
+  if(o.dmax&&o.dmin){o.dmax=o.dmin=false}
+  return o;
+}
+const ritCustoZ=(s,d,r,f)=>Math.max(0,ritualCost(s,d,r,f)+ritZonaMods(s,r).custo);
+const ritDtZ=(s,r,d)=>d.dtRitual+ritZonaMods(s,r).dt;
+function ritZonaExpr(s,r,expr){const z=ritZonaMods(s,r);if(z.dmax)return String(expr).replace(/(\d*)d(\d+)/gi,(m,n,f)=>String((+n||1)*+f));if(z.dmin)return String(expr).replace(/(\d*)d(\d+)/gi,(m,n)=>String(+n||1));return expr}
+function ritZonaHtml(s,r){
+  const z=ritZonaMods(s,r);if(!z.txt.length)return'';
+  return `<div class="ra-zona-aviso ${z.bloqueia?'warn':''}"><b>Você está dentro de:</b> ${z.txt.map(esc).join(' · ')}.${z.bloqueia?' Pela regra, não dá para conjurar aqui.':''}${z.exec?' A execução sobe um passo (livre → movimento → padrão → completa).':''}${z.dmax?' O dano sai no máximo, sem rolar.':''}${z.dmin?' O dano sai no mínimo, sem rolar.':''}</div>`;
+}
+/* Purgatório: dentro da poça, dano físico dobra (menos para quem conjurou) */
+function ritZonaVuln(e){
+  if(!e)return[];const cena=bmCena();if(!cena)return[];const ents=bmEntradas();const i=ents.findIndex(x=>x.id===e.id);if(i<0)return[];
+  const cel=raCelulas(ents[i],i,cena).cel;
+  return raZonas().some(z=>z.base==='Purgatório'&&e.sheetId!==z.conjSheetId&&cel.some(p=>raPontoDentro(z,p)))?['balístico','corte','impacto','perfuração']:[];
+}
+
+/* ---------- desenho das zonas ---------- */
+function raForma(g,cor,extra=''){
+  if(g.forma==='circ')return `<circle cx="${g.x}" cy="${g.y}" r="${g.R}" fill="${cor}" fill-opacity=".16" stroke="${cor}" stroke-width="3" stroke-dasharray="10 6" ${extra}/>`;
+  if(g.forma==='quad')return `<rect x="${g.x-g.R/2}" y="${g.y-g.R/2}" width="${g.R}" height="${g.R}" fill="${cor}" fill-opacity=".16" stroke="${cor}" stroke-width="3" stroke-dasharray="10 6" ${extra}/>`;
+  if(g.forma==='cone'){const p=a=>`${g.x+Math.cos(a)*g.R} ${g.y+Math.sin(a)*g.R}`;const a1=g.ang-Math.atan(.5),a2=g.ang+Math.atan(.5);const rr=g.R/Math.cos(Math.atan(.5));
+    return `<path d="M${g.x} ${g.y} L${g.x+Math.cos(a1)*rr} ${g.y+Math.sin(a1)*rr} L${g.x+Math.cos(a2)*rr} ${g.y+Math.sin(a2)*rr} Z" fill="${cor}" fill-opacity=".16" stroke="${cor}" stroke-width="3" stroke-dasharray="10 6" ${extra}/>`}
+  return'';
+}
+function raZonaSvg(d,id){
+  const g=raGeo(d);const cor=d.cor||RA_CORES[d.elemento]||'#f3d36a';const pode=bmPodeApagar(d);
+  const mov=pode&&!d.segue?'movel':'';
+  const lx=g.x,ly=g.forma==='quad'?g.y-g.R/2-10:g.forma==='circ'?g.y-g.R-10:g.y-14;
+  const btns=[];let bx=0;
+  if(d.reap&&(pode||bmEhMestre()))btns.push(['reap','⟳','Reaplicar em quem está dentro']);
+  if(pode)btns.push(['del','✕','Encerrar a área']);
+  const bw=btns.length*30;
+  return `<g class="ra-zona">${raForma(g,cor,`data-desenho="${id||''}" class="ra-zona-forma ${mov}"`)}
+    <g class="ra-zona-rot" transform="translate(${lx} ${ly})"><text text-anchor="middle" class="ra-zona-txt" fill="${cor}">${esc(d.nome)}${d.conjNome?' · '+esc(d.conjNome.split(' ')[0]):''}</text>
+    ${btns.map(([k,ic,t],i)=>`<g class="ra-btn" data-rzact="${k}" data-rz="${id}" transform="translate(${-bw/2+i*30+15} 22)"><title>${t}</title><circle r="12" fill="#111" stroke="${cor}" stroke-width="2"/><text text-anchor="middle" dy="5" fill="${cor}">${ic}</text></g>`).join('')}</g></g>`;
+}
+
+/* ---------- posicionamento ---------- */
+let RAP=null;
+function raWire(vp){
+  vp.addEventListener('pointerdown',ev=>{
+    const b=ev.target.closest&&ev.target.closest('[data-rzact]');
+    if(b){ev.preventDefault();ev.stopImmediatePropagation();raZonaAcao(b.dataset.rzact,b.dataset.rz);return}
+    if(!RAP||ev.button!==0)return;if(ev.target.closest('button,input,select,.bm-sub,.bm-zoom,.bm-trilho'))return;
+    ev.preventDefault();ev.stopImmediatePropagation();
+    RAP.fixo=false;raMover(ev.clientX,ev.clientY);RAP.fixo=true;raDesenharPrev();raBarra();
+  },true);
+  vp.addEventListener('pointermove',ev=>{if(RAP&&!RAP.fixo)raMover(ev.clientX,ev.clientY)},true);
+}
+function raMover(cx,cy){
+  if(!RAP||RAP.fixo)return;const w=bmTelaParaMundo(cx,cy);const sp=RAP.spec;const R=raPx(sp.m);const o=RAP.origem;
+  if(sp.orig==='eu'&&o){RAP.pos={forma:sp.f,x:o.x,y:o.y,R}}
+  else if(sp.f==='cone'&&o){RAP.pos={forma:'cone',x:o.x,y:o.y,R,ang:Math.atan2(w.y-o.y,w.x-o.x)}}
+  else if(sp.f==='quad'){const n=Math.max(1,Math.round(sp.m/bmMetros()));const x0=Math.round(w.x/BM_CELL-n/2)*BM_CELL;const y0=Math.round(w.y/BM_CELL-n/2)*BM_CELL;RAP.pos={forma:'quad',x:x0+R/2,y:y0+R/2,R}}
+  else{const half=Math.round(sp.m/bmMetros()*2)%2===1;const sx=half?Math.floor(w.x/BM_CELL)+.5:Math.round(w.x/BM_CELL),sy=half?Math.floor(w.y/BM_CELL)+.5:Math.round(w.y/BM_CELL);RAP.pos={forma:'circ',x:sx*BM_CELL,y:sy*BM_CELL,R}}
+  raDesenharPrev();if(!RAP.tick){RAP.tick=requestAnimationFrame(()=>{if(RAP){RAP.tick=0;raBarra()}})}
+}
+function raAlvosAgora(){
+  if(!RAP||!RAP.pos)return[];const me=RAP.sid;
+  return raQuemDentro(RAP.pos,e=>e.sheetId===me&&RAP.spec.orig==='eu'||(RAP.spec.f==='cone'&&e.sheetId===me));
+}
+function raDesenharPrev(){
+  if(!bmNode)return;const mundo=bmNode.querySelector('.bm-mundo');if(!mundo)return;let svg=mundo.querySelector('.bm-raprev');
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','bm-raprev');svg.setAttribute('overflow','visible');mundo.appendChild(svg)}
+  if(!RAP||!RAP.pos){svg.innerHTML='';return}
+  const cor=RA_CORES[RAP.r.elemento]||'#f3d36a';const cena=bmCena();const ents=bmEntradas();
+  const dentro=new Set(raAlvosAgora().map(e=>e.id));
+  const aneis=ents.map((e,i)=>{if(!dentro.has(e.id))return'';const k=raCelulas(e,i,cena);const t=k.t;const rr=(t.tam||1)*BM_CELL/2+6;const off=RAP.excl.has(e.id);return `<circle cx="${k.c.x}" cy="${k.c.y}" r="${rr}" fill="none" stroke="${off?'#888':cor}" stroke-width="5" ${off?'stroke-dasharray="6 6"':''}/>`}).join('');
+  const o=RAP.origem;const lin=o&&RAP.spec.orig!=='eu'&&RAP.spec.f!=='cone'?`<line x1="${o.x}" y1="${o.y}" x2="${RAP.pos.x}" y2="${RAP.pos.y}" stroke="${cor}" stroke-width="2" stroke-dasharray="4 6" opacity=".7"/>`:'';
+  svg.innerHTML=`${lin}${raForma(RAP.pos,cor,RAP.fixo?'':'opacity=".85"')}${aneis}`;
+}
+function raDistM(){if(!RAP||!RAP.pos||!RAP.origem)return null;const dx=Math.abs(Math.round((RAP.pos.x-RAP.origem.x)/BM_CELL)),dy=Math.abs(Math.round((RAP.pos.y-RAP.origem.y)/BM_CELL));return Math.round((dx+dy)*bmMetros()*10)/10}
+function raBarra(){
+  let bar=document.getElementById('raBar');if(!RAP){if(bar)bar.remove();return}
+  if(!bar){bar=document.createElement('div');bar.id='raBar';bar.className='ra-bar paper';document.body.appendChild(bar);
+    bar.addEventListener('click',ev=>{const t=ev.target.closest('[data-raact]');if(!t)return;const k=t.dataset.raact;
+      if(k==='cancelar')raFechar(null);else if(k==='ok')raFechar(true);else if(k==='tog'){const id=t.dataset.id;RAP.excl.has(id)?RAP.excl.delete(id):RAP.excl.add(id);raDesenharPrev();raBarra()}})}
+  const sp=RAP.spec;const al=raAlvosAgora();const dist=raDistM();const lim=RA_ALCANCE[String(RAP.r.alcance||'').toLowerCase().split(/\s/)[0]];
+  const fora=dist!=null&&lim&&sp.orig!=='eu'&&sp.f!=='cone'&&dist>lim;
+  const formaTxt=sp.f==='cone'?`cone de ${String(sp.m).replace('.',',')}m`:sp.f==='quad'?`quadrado de ${String(sp.m).replace('.',',')}m`:`${sp.orig==='eu'?'emanação':'círculo'} de ${String(sp.m).replace('.',',')}m de raio`;
+  const dica=RAP.fixo?'Área marcada. Clique de novo no mapa para mudar de lugar.':sp.orig==='eu'?'A área sai de você. Clique no mapa para confirmar.':sp.f==='cone'?'Aponte o cone com o mouse e clique para fixar.':'Mova o mouse e clique no mapa para fixar o centro.';
+  bar.innerHTML=`<div class="ra-bar-top"><b>${esc(RAP.r.nome)}${raFl(RAP.forma)}</b><span class="muted">${formaTxt}${RAP.r.alcance?' · alcance '+esc(RAP.r.alcance):''}${dist!=null&&sp.orig!=='eu'&&sp.f!=='cone'?` · a ${String(dist).replace('.',',')}m de você`:''}</span>${fora?'<span class="ra-fora">fora do alcance</span>':''}</div>
+    <div class="ra-bar-dica">${dica} Roda do mouse dá zoom; botão direito arrasta o mapa.${!RAP.origem?' Seu token não está no mapa: a distância não é medida.':''}</div>
+    <div class="ra-bar-alvos">${al.length?al.map(e=>`<button type="button" class="ra-alvo ${RAP.excl.has(e.id)?'off':''}" data-raact="tog" data-id="${e.id}" title="${RAP.excl.has(e.id)?'Incluir':'Deixar de fora'}">${RAP.excl.has(e.id)?'○':'●'} ${esc(e.nome)}</button>`).join(''):'<span class="muted">Ninguém dentro da área.</span>'}</div>
+    <div class="ra-bar-pe"><button class="btn" data-raact="cancelar">Cancelar</button><button class="btn solid" data-raact="ok" ${RAP.pos&&(RAP.fixo||sp.orig==='eu')?'':'disabled'}>Confirmar área${al.length?` (${al.filter(e=>!RAP.excl.has(e.id)).length} dentro)`:''}</button></div>`;
+}
+function raAbrir(s,r,forma,anterior,cb){
+  const spec=raSpec(r,forma);if(!spec){toast('Este ritual não tem área.');return}
+  if(!state.camp){toast('Abra a campanha para usar o mapa.','err');return}
+  if(typeof bmGarantirEstrutura!=='function'){toast('Mapa indisponível.','err');return}
+  bmGarantirEstrutura();
+  if(!bmCena()){toast('Não há cena ativa no mapa de batalha. Peça ao mestre para abrir uma cena.','err');return}
+  const en=raEntradaDe(s.id);const origem=en?raCelulas(en.e,en.i,bmCena()).c:null;
+  if((spec.orig==='eu'||spec.f==='cone')&&!origem){toast('Seu token precisa estar no mapa para esta área.','err');return}
+  const md=$('#modal');if(md)md.style.display='none';
+  const solto=!bmNode.isConnected;if(solto)document.body.appendChild(bmNode);
+  RAP={s,r,forma,spec,sid:s.id,origem,cb,pos:null,fixo:false,excl:new Set(),solto,telaAntes:bmTelaCheia,ancora:en?en.e.id:null};
+  bmTelaCheia=true;bmRecolhido=false;bmRender();
+  if(origem){const vp=bmVp().getBoundingClientRect();bmView.x=vp.width/2-origem.x*bmView.z;bmView.y=vp.height/2-origem.y*bmView.z;bmAplicarView();bmRenderDesenhos()}
+  if(anterior){RAP.pos={...anterior.pos};RAP.fixo=true;(anterior.excl||[]).forEach(i=>RAP.excl.add(i))}
+  else if(spec.orig==='eu'&&origem){RAP.pos={forma:spec.f,x:origem.x,y:origem.y,R:raPx(spec.m)};RAP.fixo=true}
+  document.body.classList.add('ra-posicionando');raDesenharPrev();raBarra();
+}
+function raFechar(ok){
+  if(!RAP)return;const R0=RAP;let res=null;
+  if(ok&&R0.pos){const al=raAlvosAgora();res={pos:{...R0.pos},ids:al.filter(e=>!R0.excl.has(e.id)).map(e=>e.id),nomes:al.filter(e=>!R0.excl.has(e.id)).map(e=>e.nome),excl:[...R0.excl],ancora:R0.ancora}}
+  RAP=null;raDesenharPrev();raBarra();document.body.classList.remove('ra-posicionando');
+  bmTelaCheia=R0.telaAntes;if(R0.solto&&bmNode&&bmNode.parentNode===document.body)bmNode.remove();
+  const md=$('#modal');if(md)md.style.display='';
+  try{bmRender()}catch(e){}
+  if(R0.cb)R0.cb(res);
+}
+/* grava a zona depois da conjuração */
+function raSalvarZona(s,r,forma,area,extra={}){
+  const sp=raSpec(r,forma);if(!sp||!sp.zona||!area)return;const cid=bmCfg().cenaAtiva;if(!cid)return;
+  Col.set('bmDes',uid('rz_'),{tipo:'ritarea',cena:cid,...area.pos,base:ritBase(r),formaR:forma,nome:r.nome.replace(/\s*\(.*\)$/,'')+raFl(forma),elemento:r.elemento,cor:RA_CORES[r.elemento]||'#f3d36a',
+    conjSheetId:s.id,conjNome:s.nome,ritId:r.id,autor:state.user.id,segue:!!sp.segue,ancora:sp.segue?area.ancora:null,reap:!!(sp.reap&&RIT_AUTO[ritBase(r)]),dur:sp.dur||r.duracao||'',
+    expr:extra.expr||'',rtipo:extra.tipo||'',opcao:extra.opcao||'',ts:Date.now()});
+}
+async function raZonaAcao(k,id){
+  const z=Col.get('bmDes',id);if(!z)return;
+  if(k==='del'){if(!bmPodeApagar(z))return;Col.del('bmDes',id);toast(`${esc(z.nome)} encerrado.`);return}
+  if(k==='reap'){
+    const s=sheetById(z.conjSheetId);if(!s){toast('A ficha de quem conjurou não está nesta campanha.','err');return}
+    const r=(s.rituais||[]).find(x=>x.id===z.ritId)||RITUAIS.find(x=>ritBase(x)===z.base);const au=r&&ritAuto(r,z.formaR,z.opcao);if(!au){toast('Sem automação para este ritual.');return}
+    const alvos=raQuemDentro({...z,id},e=>e.sheetId===s.id).map(e=>e.id);
+    if(!alvos.length){toast('Ninguém dentro da área.');return}
+    const L=z.expr&&z.rtipo==='dano'?mkLine(`Dano · ${z.nome} (área)`,z.expr):null;
+    const msgs=await ritAplicarAlvos(s,{...r,multi:true},z.formaR,raFl(z.formaR),{...au,multi:true},alvos,L,z.rtipo,z.opcao);
+    await logRoll([{note:`${z.nome}: efeito da área em ${alvos.length} alvo(s)`},...(L?[L]:[]),...msgs.map(m=>({note:m}))]);
+  }
+}
+/* html no modal de conjuração */
+function ritAreaHtml(s,r,forma,modo,area){
+  const sp=raSpec(r,forma);if(!sp)return'';
+  const formaTxt=sp.f==='cone'?`cone de ${String(sp.m).replace('.',',')}m`:sp.f==='quad'?`quadrado de ${String(sp.m).replace('.',',')}m`:`${sp.orig==='eu'?'emanação':'círculo'} de ${String(sp.m).replace('.',',')}m de raio`;
+  return `<div class="ra-modo"><div class="lbl">Área: ${formaTxt}${sp.zona?' · fica no mapa':''}</div>
+    <div class="seg"><button type="button" class="${modo!=='mapa'?'on':''}" data-ritmodo="lista">🎯 Escolher alvos</button><button type="button" class="${modo==='mapa'?'on':''}" data-ritmodo="mapa">🗺 Posicionar no mapa</button></div>
+    ${modo==='mapa'?(area?`<p class="fx-help">Área posicionada: ${area.nomes.length?area.nomes.map(esc).join(', '):'ninguém dentro'}. <button type="button" class="linkbtn" data-ritmodo="mapa">Reposicionar</button></p>`:'<p class="fx-help">Clique em “Posicionar no mapa” para marcar a área.</p>'):''}
+  </div>`;
+}
+
+/* v42: excluir histórico de rolagens da campanha (só o mestre) */
+Object.assign(A,{rlLimpar:async()=>{
+  if(!state.isGM||!state.camp)return;const n=(state.rolls||[]).length;
+  if(!await confirmBox(`Excluir todo o histórico de rolagens de “${esc(state.camp.name)}”${n?` (${n} rolagens visíveis, incluindo as privadas)`:''}? Isso apaga para todos da mesa e não dá para desfazer.`,'Excluir histórico'))return;
+  const ok=await Store.clearRolls(state.camp.id);if(ok===false)return;
+  state.rolls=[];state.rlSeen=0;renderRolls();toast('Histórico de rolagens excluído.');
+}});
+
+/* v44: cura automática (Paramédico etc.) — aplica sem pedir aprovação de quem recebe */
+const drAutoFeitos=new Set();
+async function drAutoCura(){
+  if(!state.camp)return;
+  for(const r of drPendentes().filter(r=>r.auto&&r.modo==='cura'&&!drAutoFeitos.has(r.id))){
+    drAutoFeitos.add(r.id);drAbertos.add(r.id);const v=Math.max(0,+r.valor||0);let msg='';
+    const s=r.sheetId&&sheetById(r.sheetId);
+    if(s){const max=s.type==='pc'?derive(s).pvMax:(+s.pvMax||0);const b0=+s.pv||0;s.pv=max?Math.min(max,b0+v):b0+v;
+      if(s.pv>0){s.condicoes=(s.condicoes||[]).filter(x=>x!=='inconsciente');s.morte=0}
+      await Store.saveSheet(s);if(state.sheet&&state.sheet.id===s.id)state.sheet=s;msg=`${s.nome} recuperou ${s.pv-b0} PV (${r.arma||'cura'} de ${r.atacante||'aliado'}).`}
+    else{const e=combateEntradas().find(x=>x.id===r.entryId);if(e&&e.raw&&e.raw.pvMax){const b0=+e.raw.pv||0;const n=Math.min(+e.raw.pvMax,b0+v);Col.set('ini',e.id,{pv:n});msg=`${e.nome} recuperou ${n-b0} PV.`}}
+    Col.set('dmgReq',r.id,{feito:true});
+    if(msg)toast(esc(msg));
+    softRender();
+  }
+}
+
+/* v45: duplicar ataque (inclusive o de uma arma do inventário, sem copiar o item) e duplicar item */
+const dupNome=(lista,n)=>{const b=String(n||'').replace(/\s*\(cópia(?: \d+)?\)$/,'');let k=1,nm=`${b} (cópia)`;while((lista||[]).some(x=>x.nome===nm)){k++;nm=`${b} (cópia ${k})`}return nm};
+Object.assign(A,{
+  dupAtk:async el=>{const s=state.sheet;if(!s||!canEdit(s))return;const a=attacksOf(s).find(x=>x.id===el.dataset.id);if(!a)return;
+    const {src,ritMods,equipado,...base}=JSON.parse(JSON.stringify(a));
+    const novo={...base,id:uid('at_'),nome:dupNome(s.ataques,a.nome)};
+    s.ataques=[...(s.ataques||[])];const ix=src==='ataque'?s.ataques.findIndex(x=>x.id===a.id):-1;s.ataques.splice(ix<0?s.ataques.length:ix+1,0,novo);
+    await saveSheet(s);toast(src==='item'?`Ataque “${esc(novo.nome)}” criado a partir da arma (o item continua único no inventário).`:`Ataque duplicado: “${esc(novo.nome)}”.`);
+    entryModal('ataques',novo.id)},
+  dupItem:async el=>{const s=state.sheet;if(!s||!canEdit(s))return;const ix=(s.itens||[]).findIndex(x=>x.id===el.dataset.id);if(ix<0)return;
+    const novo={...JSON.parse(JSON.stringify(s.itens[ix])),id:uid('it_'),nome:dupNome(s.itens,s.itens[ix].nome),equipado:false};
+    s.itens=[...s.itens];s.itens.splice(ix+1,0,novo);await saveSheet(s);toast(`Item duplicado: “${esc(novo.nome)}”.`);entryModal('itens',novo.id)},
 });
 </script>
